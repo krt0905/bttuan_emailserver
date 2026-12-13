@@ -1,0 +1,51 @@
+# Build artifacts
+bin/
+obj/
+out/
+publish/
+
+# IDE
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Test results
+TestResults/
+*.trx
+coverage/
+*.coverage
+
+# NuGet
+*.nupkg
+packages/
+!packages/build/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Secrets / credentials — NEVER COMMIT
+appsettings.*.json
+secrets.json
+*.env
+*.pem
+*.key
+*.pfx
+*.p12
+credentials*.txt
+auth*.txt
+*password*.txt
+*app-password*.txt
+*base64*.txt
+
+# SMTP session logs may contain credentials — review before committing
+evidence/smtp/*session*.log
+evidence/smtp/*raw*.txt
+
+# Screenshots (add manually after review)
+evidence/**/*.png
+evidence/**/*.jpg
+evidence/**/*.jpeg

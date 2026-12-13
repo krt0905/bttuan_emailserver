@@ -1,0 +1,61 @@
+# DNS MX Lookup Evidence — Raw Output
+# Date: 2026-12-14
+# Environment: Windows, corporate network (Bosch proxy, DNS 10.53.53.53)
+# Tool: nslookup / Resolve-DnsName (PowerShell)
+
+============================================================
+COMMAND 1: nslookup -type=MX gmail.com
+============================================================
+Server:  pg5-ddipl-apac-1-sal1.net-mgmt.bosch.com
+Address:  10.53.53.53
+
+DNS request timed out.
+    timeout was 2 seconds.
+*** pg5-ddipl-apac-1-sal1.net-mgmt.bosch.com can't find gmail.com: Non-existent domain
+
+RESULT: FAILED — corporate DNS resolver returned NXDOMAIN / refused.
+Retried with 8.8.8.8, 1.1.1.1 (both timed out — outbound UDP/53 blocked),
+and DNS-over-HTTPS (https://dns.google/resolve?name=gmail.com&type=MX → 504 Gateway Timeout).
+gmail.com MX lookup: NOT VERIFIED in this environment.
+
+============================================================
+COMMAND 2: nslookup -type=MX uit.edu.vn
+============================================================
+Server:  mls-ddipl-emea-1-sal1.net-mgmt.bosch.com
+Address:  10.53.53.53
+
+*** mls-ddipl-emea-1-sal1.net-mgmt.bosch.com can't find uit.edu.vn: Non-existent domain
+
+RESULT: FAILED — same corporate DNS restriction.
+Resolve-DnsName returned: "uit.edu.vn : DNS operation refused"
+uit.edu.vn MX lookup: NOT VERIFIED in this environment.
+
+============================================================
+COMMAND 3: nslookup -type=MX outlook.com
+============================================================
+Server:  pg5-ddipl-apac-1-sal1.net-mgmt.bosch.com
+Address:  10.53.53.53
+
+Non-authoritative answer:
+outlook.com     MX preference = 5, mail exchanger = outlook-com.olc.protection.outlook.com
+
+RESULT: SUCCESS — real MX record obtained.
+
+PowerShell equivalent (Resolve-DnsName) output:
+------------------------------------------------------------
+Name        Type TTL Section NameExchange                           Preference
+----        ---- --- ------- ------------                           ----------
+outlook.com MX   129 Answer  outlook-com.olc.protection.outlook.com 5
+------------------------------------------------------------
+(Second capture: TTL 110 — value decreases as the record ages in cache.)
+
+RESULT: VERIFIED — outlook.com MX record confirmed live.
+
+============================================================
+CONTROL TEST: Resolve-DnsName -Name google.com -Type A
+============================================================
+FAILED: google.com : DNS operation refused
+
+Confirms the corporate resolver selectively refuses queries for
+non-allowlisted domains; this is an environmental restriction, not a
+problem with the lookup commands themselves.
